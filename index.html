@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>เกมทายคำศัพท์ภาษาไทย</title>
+<style>
+body{font-family:sans-serif;background:#fef6e4;text-align:center;margin:0;padding:20px;color:#172c66}
+h1{color:#f582ae}.card{background:#fff;max-width:520px;margin:auto;padding:24px;border-radius:16px;box-shadow:0 4px 12px #0002}
+.emoji{font-size:80px}.hint{font-size:20px;margin:10px 0}
+.slots{font-size:32px;letter-spacing:8px;margin:16px 0}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{font-size:22px;padding:12px;border:none;border-radius:10px;background:#8bd3dd;cursor:pointer}
+button:hover{background:#f582ae;color:#fff}.ok{background:#7bd389!important}.bad{background:#f25f4c!important;color:#fff}
+#msg{font-size:22px;min-height:30px;margin:10px}
+</style></head><body>
+<h1>🎯 เกมทายคำศัพท์ภาษาไทย</h1>
+<div class="card" id="game"></div>
+<script>
+const Q=[
+["🐘","สัตว์ตัวใหญ่ มีงวง","ช้าง",["ช้าง","ม้า","วัว","ควาย"]],
+["🍌","ผลไม้สีเหลือง ลิงชอบกิน","กล้วย",["ส้ม","กล้วย","มะม่วง","ทุเรียน"]],
+["🐟","อาศัยอยู่ในน้ำ หายใจด้วยเหงือก","ปลา",["กบ","ปู","ปลา","กุ้ง"]],
+["☀️","ขึ้นตอนเช้า ให้แสงสว่าง","พระอาทิตย์",["พระจันทร์","ดาว","เมฆ","พระอาทิตย์"]],
+["🏫","สถานที่ที่นักเรียนไปเรียนหนังสือ","โรงเรียน",["โรงพยาบาล","โรงเรียน","ตลาด","วัด"]],
+["✏️","ใช้เขียนหนังสือ ลบได้","ดินสอ",["ปากกา","ยางลบ","ดินสอ","ไม้บรรทัด"]],
+["🐓","ขันตอนเช้า","ไก่",["เป็ด","ไก่","นก","ห่าน"]],
+["🌧️","น้ำที่ตกจากฟ้า","ฝน",["ฝน","ลม","หมอก","หิมะ"]],
+["👩‍⚕️","อาชีพที่รักษาคนป่วย","หมอ",["ครู","ตำรวจ","หมอ","ทหาร"]],
+["🚲","พาหนะสองล้อ ใช้เท้าปั่น","จักรยาน",["รถยนต์","เรือ","จักรยาน","รถไฟ"]]
+];
+let i=0,score=0,order=[];
+const g=document.getElementById('game');
+function shuffle(a){return a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1])}
+function start(){order=shuffle(Q);i=0;score=0;show()}
+function show(){
+ if(i>=order.length){g.innerHTML=`<div class="emoji">🏆</div><h2>ได้ ${score} / ${order.length} คะแนน</h2><button onclick="start()">เล่นอีกครั้ง</button>`;return}
+ const[e,h,a,o]=order[i];
+ g.innerHTML=`<div>ข้อ ${i+1}/${order.length} · คะแนน ${score}</div><div class="emoji">${e}</div><div class="hint">${h}</div>
+ <div class="slots">${[...a].map(()=>'_').join(' ')}</div><div id="msg"></div><div class="opts">${shuffle(o).map(x=>`<button>${x}</button>`).join('')}</div>`;
+ g.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{
+  g.querySelectorAll('.opts button').forEach(x=>{x.disabled=true;if(x.textContent==a)x.classList.add('ok')});
+  const m=document.getElementById('msg');
+  if(b.textContent==a){score++;m.textContent='✅ ถูกต้อง!'}else{b.classList.add('bad');m.textContent='❌ คำตอบคือ '+a}
+  g.querySelector('.slots').textContent=a;
+  setTimeout(()=>{i++;show()},1500);
+ });
+}
+start();
+</script></body></html>
